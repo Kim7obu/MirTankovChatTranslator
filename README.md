@@ -21,11 +21,11 @@ FIG 2. 실제 번역 이미지 / In-game Translation Example, Korean
 
 ## 필수 요구 사항
 
-**2026년 9월 6일 게임 버전 1.45 기준으로,
-`izeberg.modssettingsapi_1.7.0`가 있어야 무조건 동작합니다.**
+**2026년 11월 4일 게임 버전 1.46 기준으로,
+`izeberg.modssettingsapi_1.7.0` 및 `me.poliroid.modslistapi_1.6.01`가 있어야 무조건 동작합니다.**
 해당 모드는 [IzeBerg/modssettingsapi](https://github.com/izeberg/modssettingsapi)에서
-받을 수 있습니다. [1.7.0 릴리스](https://github.com/izeberg/modssettingsapi/releases/tag/1.7.0)를
-사용하세요.
+받을 수 있습니다. [1.7.0 릴리스](https://github.com/izeberg/modssettingsapi/releases/tag/1.7.0)를 사용하세요.
+아니면 LeBwa 모드팩과 같은 곳에서 먼저 모드를 설치한 다음 해당 모드를 적용하세요.
 
 한국어 결과를 정상적으로 표시하려면 한글 패치의 한글 폰트
 (`fonts_ko.swf` 등)가 필요합니다. 한글 패치가 없는 사용자는 영어 번역을
