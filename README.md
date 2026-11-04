@@ -9,13 +9,13 @@ World of Tanks ASIA version: https://github.com/Kim7obu/WOTChatTranslator (only 
 
 https://github.com/user-attachments/assets/d30bd9c1-c26d-4c71-8554-0645bd8ba36a
 
-Sample Video (Full Video: https://youtu.be/jaIe-GtVuGI)
+Sample Video
 
-<img width="934" height="431" alt="shot_024" src="https://github.com/user-attachments/assets/d606f90c-df04-489c-874e-3f693763a61f" />
+https://github.com/user-attachments/assets/90f89869-304c-4ba3-ba14-b869ebe1ea59
 
 FIG 1. 한글 설정창 / Mod setting page, Korean
 
-<img width="322" height="128" alt="image" src="https://github.com/user-attachments/assets/d96c6c44-a8d7-4ef0-b963-aff9436e664b" />
+<img width="894" height="460" alt="image" src="https://github.com/user-attachments/assets/68251eb6-c4ac-44c5-bc42-9fe6bd213de9" />
 
 FIG 2. 실제 번역 이미지 / In-game Translation Example, Korean
 
@@ -52,7 +52,7 @@ FIG 2. 실제 번역 이미지 / In-game Translation Example, Korean
 
 1. 기존 `mod_*ChatTranslator.py`, `.pyc`, `.mtmod`가 `mods/`나
    `res_mods/`에 중복 설치되어 있다면 먼저 정리합니다.
-2. `izeberg.modssettingsapi_1.7.0`을 설치합니다.
+2. `izeberg.modssettingsapi_1.7.0` 및 및 `me.poliroid.modslistapi_1.6.01`을 설치합니다.
 3. KO 또는 EN MTMOD 중 하나만 Mir Tankov의 현재 클라이언트 버전
    폴더 `mods/<current client version>/`에 넣습니다.
 4. 게임을 완전히 종료했다가 다시 실행합니다.
@@ -229,8 +229,8 @@ your own `/t <message>` lines into Russian before they are sent.
 
 ## Prerequisites
 
-**As of September 6, 2026, targeting Mir Tankov version 1.45,
-`izeberg.modssettingsapi_1.7.0` is strictly required for this mod to function.**
+**As of November 4, 2026, targeting Mir Tankov version 1.46,
+`izeberg.modssettingsapi_1.7.0` and `me.poliroid.modslistapi_1.6.01` are strictly required for this mod to function.**
 Download it from
 [IzeBerg/modssettingsapi](https://github.com/izeberg/modssettingsapi) and use the
 [1.7.0 release](https://github.com/izeberg/modssettingsapi/releases/tag/1.7.0).
@@ -268,7 +268,7 @@ between Korean and English from the settings menu.
 
 1. Remove duplicate or outdated `mod_*ChatTranslator.py`, `.pyc`, and `.mtmod`
    files from `mods/` and `res_mods/`.
-2. Install `izeberg.modssettingsapi_1.7.0`.
+2. Install `izeberg.modssettingsapi_1.7.0` and `me.poliroid.modslistapi_1.6.01`.
 3. Place either the KO or EN MTMOD in the current Mir Tankov client version
    directory: `mods/<current client version>/`.
 4. Fully close and relaunch the game client.
