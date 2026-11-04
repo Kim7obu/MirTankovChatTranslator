@@ -1,6 +1,7 @@
-# Tonymocchi Chat Translator v1.6.0
+# Tonymocchi Chat Translator v1.7.0
 
 Mir Tankov(Мир танков) 전투 채팅의 러시아어를 자동으로 한국어 또는 영어로 번역하여 원문 아래에 표시하는 MTMOD입니다.
+v1.7.0부터는 `/t 메시지` 형태로 입력한 내 채팅을 러시아어로 번역해서 전송할 수 있습니다.
 
 아시아 버전(World of Tanks Asia)은 해당 링크를 참조하십시오: https://github.com/Kim7obu/WOTChatTranslator
 
@@ -41,6 +42,8 @@ FIG 2. 실제 번역 이미지 / In-game Translation Example, Korean
 - `Config/preserve_dictionary.json`: 실제 MTMOD에 들어간 양언어 사전
 - `DictionaryTools/`: 사전 원본, 영문 대응표, 빌더, 검증기
 - `Tests/test_offline.py`: 빠른 연속 채팅과 사전·캐시·훅 회귀 검사
+- `Tests/test_outgoing.py`: `/t` 송신 번역 오프라인 검사 (CPython 2.7)
+- `Tools/build_release.py`: 두 소스를 CPython 2.7로 컴파일하고 KO/EN MTMOD를 재생성
 
 두 MTMOD를 동시에 설치하지 마세요. 둘 중 하나만 선택하면 되며,
 두 배포판 모두 설정에서 출력 번역 언어를 한국어/영어로 바꿀 수 있습니다.
@@ -55,6 +58,39 @@ FIG 2. 실제 번역 이미지 / In-game Translation Example, Korean
 4. 게임을 완전히 종료했다가 다시 실행합니다.
 5. 모드 설정에서 번역 언어, 아군/적군/본인 채팅, 표시 방식, 색상,
    번역 엔진을 선택합니다.
+
+## `/t` 송신 번역 (v1.7.0)
+
+채팅 입력을 `/t `로 시작하면 `/t ` 뒤의 문장을 러시아어로 번역한 뒤 서버로 보냅니다.
+
+```text
+/t 안녕하세요          ->  Здравствуйте
+/t need help on the left ->  Нужна помощь слева
+gg                      ->  gg (번역 없이 즉시 전송)
+```
+
+- `/t`가 없는 채팅은 기존과 똑같이 즉시 전송됩니다.
+- `/t` 다음에는 공백이 있어야 합니다. `/test`, `/tank` 같은 입력은 건드리지 않습니다.
+- 한/영 전환을 깜빡해도 되도록 같은 자판 위치의 `/T`, `/е`(러시아어 자판),
+  `/ㅅ`(두벌식)도 `/t`로 인식합니다.
+- **엔터를 누른 순간의 문장만 복사해서 번역합니다.** 입력창은 평소처럼 즉시 비워지고
+  포커스도 그대로 풀리므로, 번역을 기다리는 동안 W/A/S/D로 전차를 움직이거나 새
+  채팅을 입력해도 보내질 문장에는 아무 영향이 없고, 모드가 키 입력을 막지도 않습니다.
+- 엔터를 누른 채널(팀/전체/소대)로 전송됩니다. `/t` 메시지 여러 개는 입력한 순서대로
+  나갑니다.
+- 서버 채팅 쿨다운에 걸리면 최대 6초 동안 자동으로 다시 시도합니다.
+- 모든 번역 엔진이 실패하면 **아무것도 보내지 않고** 내 화면에만 빨간 안내 줄을
+  표시합니다. 한국어 원문이 러시아 유저에게 그대로 나가지 않습니다.
+- 번역 엔진 설정과 번역 캐시를 수신 번역과 함께 사용합니다. 같은 문장을 다시 보내면
+  API 호출 없이 즉시 전송됩니다.
+- 설정의 `보내기 > /t 메시지를 러시아어로 번역해 전송`으로 끌 수 있습니다. 끄면 `/t`
+  문장도 입력한 그대로 전송됩니다.
+
+## v1.6에서 업데이트
+
+v1.7.0은 PYC가 바뀌었으므로 KO 또는 EN MTMOD 하나를 통째로 교체하세요.
+설정창에 새 항목이 추가되어 설정 버전이 올라갔기 때문에, 처음 실행할 때 모드 설정이
+기본값으로 한 번 초기화됩니다. 필요하면 설정을 다시 지정하세요.
 
 ## v1.5에서 업데이트
 
@@ -175,10 +211,11 @@ MyMemory를 순차적으로 사용합니다. 요금·API 키가 필요 없는 �
 
 ## 검증 환경
 
-- Mir Tankov 1.45 채팅 클래스 경로
+- Mir Tankov 1.45 채팅 클래스 경로 (송신 경로는 1.46 `BattleLayout.sendMessage` 기준)
 - CPython 2.7.18 PYC (`03 f3 0d 0a` magic)
 - `izeberg.modssettingsapi_1.7.0` 템플릿 API
 - 오프라인 통합·회귀 테스트 18개
+- `/t` 송신 번역 오프라인 테스트 20개 (배포 PYC 대상으로도 실행)
 - 사전 KO/EN 활용형·오매칭·토큰 복원 검사
 
 ---
@@ -187,7 +224,8 @@ MyMemory를 순차적으로 사용합니다. 요금·API 키가 필요 없는 �
 
 Tonymocchi Chat Translator is an MTMOD that translates Russian Mir Tankov
 (Мир танков) battle chat into Korean or English and displays each result on a
-separate line below the original message.
+separate line below the original message. Since v1.7.0 it can also translate
+your own `/t <message>` lines into Russian before they are sent.
 
 ## Prerequisites
 
@@ -217,6 +255,10 @@ local dictionary, phrasebook, or persistent cache.
   builder, and verifier.
 - `Tests/test_offline.py`: regression tests for rapid chat, dictionary handling,
   cache behavior, and the chat hook.
+- `Tests/test_outgoing.py`: offline tests for the `/t` outgoing translation
+  (CPython 2.7).
+- `Tools/build_release.py`: compiles both sources with CPython 2.7 and rebuilds
+  the KO/EN MTMOD files.
 
 Do **not** install both MTMOD files at the same time. Choose one based on the
 preferred settings UI language. Both builds can switch the translation output
@@ -232,6 +274,41 @@ between Korean and English from the settings menu.
 4. Fully close and relaunch the game client.
 5. Configure the target language, Allies/Enemies/Self channels, display mode,
    color, and translation provider in the mod settings.
+
+## Outgoing `/t` Translation (v1.7.0)
+
+Start a chat line with `/t ` and everything after it is translated into Russian
+before it is sent.
+
+```text
+/t 안녕하세요            ->  Здравствуйте
+/t need help on the left ->  Нужна помощь слева
+gg                       ->  gg (sent immediately, untouched)
+```
+
+- Lines without `/t` are sent immediately, exactly as before.
+- `/t` must be followed by a space, so `/test` or `/tank` are never touched.
+  `/T`, `/е` (Russian layout) and `/ㅅ` (Korean 2-set layout) on the same key are
+  accepted too, in case the keyboard layout was not switched.
+- **Only the text present when Enter was pressed is translated.** The input box
+  is cleared and released as usual, so driving with W/A/S/D or typing a new line
+  while the request is in flight cannot change what is sent, and the mod never
+  blocks key input.
+- The line goes to the channel it was entered in (team / all / platoon).
+  Several `/t` lines are sent in the order they were typed.
+- If the server's chat cooldown is active, sending is retried for up to 6 s.
+- If every engine fails, **nothing is sent**; a red notice is shown only on your
+  own screen, so untranslated text never reaches Russian players.
+- The engine setting and the translation cache are shared with incoming
+  translation; a repeated line is sent instantly without an API request.
+- Disable it under `Sending > Send "/t" messages in Russian`. When disabled,
+  `/t` lines are sent as typed.
+
+## Updating from v1.6.x
+
+v1.7.0 changes the PYC, so replace the complete KO or EN MTMOD. A new settings
+entry raises the settings version, so the mod settings are reset to defaults
+once on first launch.
 
 ## Updating from v1.5.x
 
@@ -361,14 +438,28 @@ battle chat. Debug logs and the persistent cache are stored under
 
 ## Verification Environment
 
-- Mir Tankov 1.45 battle-chat class structure.
+- Mir Tankov 1.45 battle-chat class structure (outgoing path checked against
+  the 1.46 `BattleLayout.sendMessage`).
 - CPython 2.7.18 PYC with magic bytes `03 f3 0d 0a`.
 - `izeberg.modssettingsapi_1.7.0` template API.
 - 18 offline integration and regression tests.
+- 20 offline tests for `/t` outgoing translation, also run against the shipped
+  PYC files.
 - Separate Korean/English inflection, false-match, and placeholder-restoration
   checks.
 
 ## Version History
+
+### 1.7.0
+
+- Added `/t <message>` outgoing translation into Russian, hooked at
+  `BattleLayout.sendMessage` so every battle channel (team / all / platoon) is
+  covered.
+- The text is snapshotted at Enter; input box, focus and keyboard are never held.
+- Dedicated outgoing worker keeps `/t` lines in order and independent of
+  incoming translation load; broadcast cooldown is retried for up to 6 s.
+- Failed translations are not sent; a local-only notice is shown instead.
+- New settings entry; settings version 2 -> 3.
 
 ### 1.6.0
 
