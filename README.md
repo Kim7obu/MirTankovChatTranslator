@@ -7,9 +7,7 @@ v1.7.0부터는 `/t 메시지` 형태로 입력한 내 채팅을 러시아어로
 
 World of Tanks ASIA version: https://github.com/Kim7obu/WOTChatTranslator (only support Korean, but you can edit the final output language as you want. Just notice the credit and licence.)
 
-https://github.com/user-attachments/assets/d30bd9c1-c26d-4c71-8554-0645bd8ba36a
-
-Sample Video
+Sample Video (1.7.0)
 
 https://github.com/user-attachments/assets/90f89869-304c-4ba3-ba14-b869ebe1ea59
 
