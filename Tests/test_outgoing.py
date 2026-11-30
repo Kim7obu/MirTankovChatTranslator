@@ -308,6 +308,24 @@ check('source guess', [mod._guess_source_lang(t) for t in
                        (u'안녕', u'hello', u'привет', u'こんにちは')]
       == ['ko', 'en', 'ru', 'ja'])
 
+
+# External override regression checks (both UI editions).
+if not os.path.isdir(mod._LOG_DIR):
+    os.makedirs(mod._LOG_DIR)
+def write_override(name, contents):
+    with open(os.path.join(mod._LOG_DIR, name), 'wb') as handle:
+        handle.write(contents.encode('utf-8'))
+    mod._OVERRIDE_STATE.clear()
+
+write_override('overrides.txt', u'# comment\nпривет = 안녕하세요\n')
+write_override('overrides_en.txt', u'привет = Hello\n')
+check('external KO override', mod.external_override_lookup(u'привет', 'ko') == u'안녕하세요')
+check('external EN override', mod.external_override_lookup(u'привет', 'en') == u'Hello')
+check('outgoing RU unaffected', mod.external_override_lookup(u'привет', 'ru') is None)
+check('exact matching', mod.external_override_lookup(u'привет друг', 'ko') is None)
+write_override('overrides.txt', u'привет = 반갑습니다\n')
+check('updated override', mod.external_override_lookup(u'привет', 'ko') == u'반갑습니다')
+
 os.chdir(HERE)
 shutil.rmtree(WORKDIR, ignore_errors=True)
 print('\n%d failed' % len(FAILED))
