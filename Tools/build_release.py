@@ -5,8 +5,8 @@
 
 Outputs (overwritten in place):
     Compiled/mod_TonymocchiChatTranslator_{KO,EN}.pyc
-    Korean_UI/mod_TonymocchiChatTranslator_KO.mtmod
-    English_UI/mod_TonymocchiChatTranslator_EN.mtmod
+    Korean_UI/mod_TonymocchiChatTranslator_KO_1.7.1.mtmod
+    English_UI/mod_TonymocchiChatTranslator_EN_1.7.1.mtmod
 
 The MTMOD layout matches the previous releases: stored (uncompressed) ZIP,
 meta.xml and res/ at the archive root, explicit directory entries.
@@ -24,7 +24,7 @@ if sys.version_info[:2] != (2, 7):
     sys.exit('Run this with CPython 2.7: the game loads 2.7 bytecode only.')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = '1.7.0'
+VERSION = '1.7.1'
 PYC_NAME = 'mod_TonymocchiChatTranslator.pyc'
 GUI_MODS = 'res/scripts/client/gui/mods/'
 DICT_DIR = GUI_MODS + 'TonymocchiChatTranslator/'
@@ -90,7 +90,7 @@ def build_mtmod(lang, pyc):
         info.external_attr = 0x10 if data is None else 0
         archive.writestr(info, b'' if data is None else data)
     archive.close()
-    out = os.path.join(ROOT, OUT_DIR[lang], 'mod_TonymocchiChatTranslator_%s.mtmod' % lang)
+    out = os.path.join(ROOT, OUT_DIR[lang], 'mod_TonymocchiChatTranslator_%s_%s.mtmod' % (lang, VERSION))
     with open(out, 'wb') as handle:
         handle.write(buf.getvalue())
     return out
