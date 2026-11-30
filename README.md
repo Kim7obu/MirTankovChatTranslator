@@ -477,3 +477,17 @@ battle chat. Debug logs and the persistent cache are stored under
 - Added the original user-editable JSON preserve dictionary.
 - Loaded the dictionary once and invalidated stale cache entries by dictionary
   revision.
+
+
+## 1.7.1 External overrides / 외부 번역 오버라이드
+
+Put UTF-8 files in `mods/Tonymocchi_chat_translator/`:
+
+- `overrides.txt`: Russian to Korean (한국어 번역)
+- `overrides_en.txt`: Russian to English (영어 번역)
+
+Use one exact source = translation pair per line. Blank lines and lines starting with # are ignored. Changes are checked at most once per second per target; invalid files keep the last successfully loaded mappings. Overrides precede the embedded glossary, phrasebook, cache and online translation. Outgoing /t Russian translation is unchanged. Both UI editions use the same target-specific file names.
+
+게임 실행 중 수정할 수 있으며 기존 캐시 삭제는 필요 없습니다. KO/EN은 설정 UI 언어와 별개로 실제 번역 대상에 맞는 파일을 읽습니다.
+
+Build: `python2.7 Tools/build_release.py`. GitHub Actions builds and tests both editions and uploads the MTMOD, PYC and source files as an artifact.
