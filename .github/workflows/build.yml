@@ -1,0 +1,31 @@
+name: Build Python 2.7 mods
+on:
+  pull_request:
+  push:
+    branches:
+      - 'patch/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: python:2.7.18-buster
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test both editions and build
+        run: |
+          python Tests/test_outgoing.py Source/mod_TonymocchiChatTranslator_KO.py
+          python Tests/test_outgoing.py Source/mod_TonymocchiChatTranslator_EN.py
+          python Tools/build_release.py
+          python Tests/test_outgoing.py Compiled/mod_TonymocchiChatTranslator_KO.pyc
+          python Tests/test_outgoing.py Compiled/mod_TonymocchiChatTranslator_EN.pyc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MirTankovChatTranslator-1.7.1
+          path: |
+            Korean_UI/*_1.7.1.mtmod
+            English_UI/*_1.7.1.mtmod
+            Compiled/*.pyc
+            Source/*.py
+          if-no-files-found: error
