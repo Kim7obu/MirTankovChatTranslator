@@ -65,7 +65,7 @@ except NameError:  # pragma: no cover
 
 
 MOD_NAME = 'TonymocchiChatTranslator'
-MOD_VERSION = '1.7.0'
+MOD_VERSION = '1.7.1'
 UI_LANGUAGE = 'ko'
 LINKAGE = 'Tonymocchi.chattranslator.ko'
 SETTINGS_VERSION = 3
@@ -887,6 +887,55 @@ def dictionary_preserves_entire_message(text):
     return _dictionary_normalise(text) in _dictionary_exact
 
 
+
+# External, exact-message overrides. Separate files by translation target.
+_OVERRIDE_LOCK = threading.Lock()
+_OVERRIDE_STATE = {}
+_OVERRIDE_MAX_BYTES = 1024 * 1024
+
+def external_override_lookup(text, target):
+    if target not in ('ko', 'en'):
+        return None
+    name = 'overrides.txt' if target == 'ko' else 'overrides_en.txt'
+    path = os.path.join(_LOG_DIR, name)
+    key = _as_unicode(text).strip()
+    with _OVERRIDE_LOCK:
+        now = time.time()
+        checked, stamp, entries = _OVERRIDE_STATE.get(target, (0, None, {}))
+        if now - checked < 1.0 and now >= checked:
+            return entries.get(key)
+        try:
+            try:
+                stat = os.stat(path)
+            except OSError as exc:
+                if exc.errno != 2:
+                    raise
+                _OVERRIDE_STATE[target] = (now, None, {})
+                return None
+            new_stamp = (stat.st_mtime, stat.st_size)
+            if new_stamp != stamp:
+                with open(path, 'rb') as handle:
+                    raw = handle.read(_OVERRIDE_MAX_BYTES + 1)
+                if len(raw) > _OVERRIDE_MAX_BYTES:
+                    raise ValueError('override file exceeds 1 MiB')
+                parsed = {}
+                for line in raw.decode('utf-8-sig').splitlines():
+                    line = line.strip()
+                    if not line or line.startswith('#'):
+                        continue
+                    source, sep, value = line.partition(u' = ')
+                    if not sep:
+                        source, sep, value = line.partition(u'=')
+                    source, value = source.strip(), value.strip()
+                    if not sep or not source or not value:
+                        raise ValueError('invalid override line')
+                    parsed[source] = value
+                entries, stamp = parsed, new_stamp
+        except Exception:
+            _log_exc('external override load failed; keeping previous entries')
+        _OVERRIDE_STATE[target] = (now, stamp, entries)
+        return entries.get(key)
+
 def dictionary_translation_lookup(text, target):
     if not _dictionary_enabled:
         return None
@@ -1584,6 +1633,8 @@ def _should_translate(message, text):
         return False
     if side == 'enemy' and not cfg.get('translateEnemy'):
         return False
+    if external_override_lookup(text, cfg.target()) is not None:
+        return True
     if dictionary_preserves_entire_message(text):
         return False
     if dictionary_translation_lookup(text, cfg.target()) is not None:
@@ -1627,7 +1678,9 @@ def _intercept(controller, orig, message, args, kwargs):
     target = g_config.target()
     name = _sender_name(message)
 
-    instant = dictionary_translation_lookup(text, target)
+    instant = external_override_lookup(text, target)
+    if instant is None:
+        instant = dictionary_translation_lookup(text, target)
     if instant is None:
         instant = laughter_lookup(text, target)
     if instant is None and g_config.get('usePhrasebook'):
